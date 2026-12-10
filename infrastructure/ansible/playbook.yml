@@ -1,0 +1,8 @@
+---
+- name: Configure and Deploy ImageForge on EC2
+  hosts: imageforge_servers
+  become: true
+
+  roles:
+    - docker
+    - application

@@ -1,0 +1,68 @@
+---
+- name: Ensure application directory exists
+  ansible.builtin.file:
+    path: "{{ app_dir | default('/opt/imageforge') }}"
+    state: directory
+    owner: "{{ ansible_user | default('ubuntu') }}"
+    group: "{{ ansible_user | default('ubuntu') }}"
+    mode: "0755"
+
+- name: Synchronize ImageForge source code to EC2 host
+  ansible.posix.synchronize:
+    src: "{{ playbook_dir }}/../../"
+    dest: "{{ app_dir | default('/opt/imageforge') }}/"
+    delete: false
+    rsync_opts:
+      - "--exclude=node_modules"
+      - "--exclude=.git"
+      - "--exclude=frontend/dist"
+      - "--exclude=backend/storage"
+      - "--exclude=infrastructure/terraform/.terraform"
+      - "--exclude=*.tfstate*"
+
+- name: Write production .env configuration
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ app_dir | default('/opt/imageforge') }}/.env"
+    mode: "0600"
+
+- name: Build and start Docker Compose stack
+  ansible.builtin.command:
+    cmd: docker compose up -d --build
+    chdir: "{{ app_dir | default('/opt/imageforge') }}"
+  register: compose_up
+  changed_when: "'Started' in compose_up.stderr or 'Created' in compose_up.stderr"
+
+- name: Install systemd service for automatic startup on boot
+  ansible.builtin.template:
+    src: imageforge.service.j2
+    dest: /etc/systemd/system/imageforge.service
+    mode: "0644"
+
+- name: Enable imageforge systemd unit
+  ansible.builtin.systemd:
+    name: imageforge
+    enabled: true
+    daemon_reload: true
+
+- name: Verify ImageForge frontend and API health
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ app_port | default(80) }}/api/health"
+    return_content: true
+    status_code: 200
+  register: health_check
+  retries: 10
+  delay: 5
+  until: health_check.status == 200
+
+- name: Verify Nagios Web UI availability
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ nagios_port | default(8080) }}/"
+    url_username: "{{ nagios_user | default('nagiosadmin') }}"
+    url_password: "{{ nagios_password | default('changeme_nagios_password') }}"
+    force_basic_auth: true
+    status_code: [200, 302]
+  register: nagios_check
+  retries: 6
+  delay: 5
+  until: nagios_check.status in [200, 302]

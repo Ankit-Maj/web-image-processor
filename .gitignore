@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+frontend/dist/
+
+# Environment & Secrets
+.env
+*.tfvars
+!*.tfvars.example
+*.pem
+*.key
+inventory.ini
+
+# Storage & Runtime
+backend/storage/
+storage/
+*.log
+
+# Terraform State
+infrastructure/terraform/.terraform/
+infrastructure/terraform/*.tfstate
+infrastructure/terraform/*.tfstate.*
+infrastructure/terraform/.terraform.lock.hcl
+
+# OS
+.DS_Store
+Thumbs.db

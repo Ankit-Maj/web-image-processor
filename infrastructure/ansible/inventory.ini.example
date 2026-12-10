@@ -1,0 +1,10 @@
+[imageforge_servers]
+imageforge-ec2 ansible_host=YOUR_EC2_PUBLIC_IP ansible_user=ubuntu ansible_ssh_private_key_file=~/.ssh/id_ed25519
+
+[imageforge_servers:vars]
+ansible_python_interpreter=/usr/bin/python3
+app_dir=/opt/imageforge
+app_port=80
+nagios_port=8080
+nagios_user=nagiosadmin
+nagios_password=change_this_nagios_password

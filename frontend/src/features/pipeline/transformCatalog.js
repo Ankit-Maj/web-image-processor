@@ -1,0 +1,427 @@
+export const TRANSFORM_CATEGORIES = [
+  { id: 'geometry', label: 'Geometry' },
+  { id: 'color', label: 'Color & Tone' },
+  { id: 'filters', label: 'Filters & Effects' },
+  { id: 'watermark', label: 'Watermarks & Frame' },
+];
+
+export const TRANSFORM_CATALOG = [
+  // ── GEOMETRY ───────────────────────────────────────────────
+  {
+    type: 'resizeExact',
+    category: 'geometry',
+    label: 'Resize Exact',
+    description: 'Scale to exact width & height',
+    defaultParams: { width: 1920, height: 1080, fit: 'fill' },
+    fields: [
+      { key: 'width', label: 'Width (px)', type: 'number', min: 1, max: 10000 },
+      { key: 'height', label: 'Height (px)', type: 'number', min: 1, max: 10000 },
+      {
+        key: 'fit',
+        label: 'Fit Mode',
+        type: 'select',
+        options: ['fill', 'cover', 'contain', 'inside'],
+      },
+    ],
+  },
+  {
+    type: 'resizePercent',
+    category: 'geometry',
+    label: 'Resize %',
+    description: 'Scale proportionally by percentage',
+    defaultParams: { percent: 50 },
+    fields: [{ key: 'percent', label: 'Scale (%)', type: 'slider', min: 5, max: 300, step: 5 }],
+  },
+  {
+    type: 'resizeFit',
+    category: 'geometry',
+    label: 'Fit Max Bounds',
+    description: 'Constrain within max dimensions',
+    defaultParams: { maxWidth: 1920, maxHeight: 1080 },
+    fields: [
+      { key: 'maxWidth', label: 'Max W (px)', type: 'number', min: 1, max: 10000 },
+      { key: 'maxHeight', label: 'Max H (px)', type: 'number', min: 1, max: 10000 },
+    ],
+  },
+  {
+    type: 'crop',
+    category: 'geometry',
+    label: 'Crop Region',
+    description: 'Extract rectangular region by coordinates',
+    defaultParams: { left: 0, top: 0, width: 800, height: 600 },
+    fields: [
+      { key: 'left', label: 'Left (px)', type: 'number', min: 0, max: 10000 },
+      { key: 'top', label: 'Top (px)', type: 'number', min: 0, max: 10000 },
+      { key: 'width', label: 'Width (px)', type: 'number', min: 1, max: 10000 },
+      { key: 'height', label: 'Height (px)', type: 'number', min: 1, max: 10000 },
+    ],
+  },
+  {
+    type: 'centerCrop',
+    category: 'geometry',
+    label: 'Center Crop',
+    description: 'Crop centered box of target size',
+    defaultParams: { width: 800, height: 800 },
+    fields: [
+      { key: 'width', label: 'Width (px)', type: 'number', min: 1, max: 10000 },
+      { key: 'height', label: 'Height (px)', type: 'number', min: 1, max: 10000 },
+    ],
+  },
+  {
+    type: 'rotate',
+    category: 'geometry',
+    label: 'Rotate',
+    description: 'Rotate by angle in degrees',
+    defaultParams: { angle: 90, background: '#111315' },
+    fields: [
+      { key: 'angle', label: 'Angle (deg)', type: 'slider', min: -180, max: 180, step: 5 },
+      { key: 'background', label: 'Fill Color', type: 'color' },
+    ],
+  },
+  {
+    type: 'flipH',
+    category: 'geometry',
+    label: 'Flip Horizontal',
+    description: 'Mirror image left-to-right',
+    defaultParams: {},
+    fields: [],
+  },
+  {
+    type: 'flipV',
+    category: 'geometry',
+    label: 'Flip Vertical',
+    description: 'Mirror image top-to-bottom',
+    defaultParams: {},
+    fields: [],
+  },
+  {
+    type: 'padding',
+    category: 'geometry',
+    label: 'Add Padding',
+    description: 'Extend canvas borders with solid color',
+    defaultParams: { all: 32, color: '#111315' },
+    fields: [
+      { key: 'all', label: 'Padding (px)', type: 'slider', min: 0, max: 400, step: 4 },
+      { key: 'color', label: 'Border Color', type: 'color' },
+    ],
+  },
+  {
+    type: 'aspectRatio',
+    category: 'geometry',
+    label: 'Aspect Ratio',
+    description: 'Reframe to target aspect ratio',
+    defaultParams: { ratio: '16:9', mode: 'crop', background: '#111315' },
+    fields: [
+      {
+        key: 'ratio',
+        label: 'Ratio',
+        type: 'select',
+        options: ['16:9', '4:3', '1:1', '3:2', '9:16', '21:9'],
+      },
+      { key: 'mode', label: 'Strategy', type: 'select', options: ['crop', 'pad'] },
+      { key: 'background', label: 'Pad Color', type: 'color' },
+    ],
+  },
+
+  // ── COLOR & TONE ───────────────────────────────────────────
+  {
+    type: 'grayscale',
+    category: 'color',
+    label: 'Grayscale',
+    description: 'Convert to monochrome luminance',
+    defaultParams: {},
+    fields: [],
+  },
+  {
+    type: 'sepia',
+    category: 'color',
+    label: 'Sepia',
+    description: 'Warm archival film tone',
+    defaultParams: {},
+    fields: [],
+  },
+  {
+    type: 'invert',
+    category: 'color',
+    label: 'Invert',
+    description: 'Negate RGB color channels',
+    defaultParams: {},
+    fields: [],
+  },
+  {
+    type: 'brightness',
+    category: 'color',
+    label: 'Brightness',
+    description: 'Adjust overall luminance multiplier',
+    defaultParams: { value: 1.15 },
+    fields: [{ key: 'value', label: 'Multiplier', type: 'slider', min: 0.2, max: 2.5, step: 0.05 }],
+  },
+  {
+    type: 'contrast',
+    category: 'color',
+    label: 'Contrast',
+    description: 'Expand or compress tonal range',
+    defaultParams: { value: 1.25 },
+    fields: [{ key: 'value', label: 'Factor', type: 'slider', min: 0.3, max: 2.5, step: 0.05 }],
+  },
+  {
+    type: 'saturation',
+    category: 'color',
+    label: 'Saturation',
+    description: 'Boost or mute color intensity',
+    defaultParams: { value: 1.3 },
+    fields: [{ key: 'value', label: 'Multiplier', type: 'slider', min: 0, max: 2.5, step: 0.05 }],
+  },
+  {
+    type: 'hue',
+    category: 'color',
+    label: 'Hue Shift',
+    description: 'Rotate color wheel degrees',
+    defaultParams: { angle: 30 },
+    fields: [{ key: 'angle', label: 'Degrees', type: 'slider', min: -180, max: 180, step: 5 }],
+  },
+  {
+    type: 'gamma',
+    category: 'color',
+    label: 'Gamma',
+    description: 'Non-linear midtone gamma curve',
+    defaultParams: { value: 2.2 },
+    fields: [{ key: 'value', label: 'Gamma', type: 'slider', min: 1.0, max: 3.0, step: 0.1 }],
+  },
+  {
+    type: 'colorBalance',
+    category: 'color',
+    label: 'Color Balance',
+    description: 'Individual RGB channel gains',
+    defaultParams: { red: 1.0, green: 1.0, blue: 1.0 },
+    fields: [
+      { key: 'red', label: 'Red', type: 'slider', min: 0.3, max: 1.8, step: 0.05 },
+      { key: 'green', label: 'Green', type: 'slider', min: 0.3, max: 1.8, step: 0.05 },
+      { key: 'blue', label: 'Blue', type: 'slider', min: 0.3, max: 1.8, step: 0.05 },
+    ],
+  },
+  {
+    type: 'channelSelect',
+    category: 'color',
+    label: 'Channel Extract',
+    description: 'Isolate R, G, or B channel',
+    defaultParams: { channel: 'red' },
+    fields: [
+      { key: 'channel', label: 'Channel', type: 'select', options: ['red', 'green', 'blue'] },
+    ],
+  },
+  {
+    type: 'threshold',
+    category: 'color',
+    label: 'Threshold',
+    description: 'Binary black/white cutoff',
+    defaultParams: { value: 128 },
+    fields: [{ key: 'value', label: 'Cutoff', type: 'slider', min: 0, max: 255, step: 1 }],
+  },
+  {
+    type: 'posterize',
+    category: 'color',
+    label: 'Posterize',
+    description: 'Quantize colors to N levels',
+    defaultParams: { levels: 5 },
+    fields: [{ key: 'levels', label: 'Levels', type: 'slider', min: 2, max: 16, step: 1 }],
+  },
+  {
+    type: 'solarize',
+    category: 'color',
+    label: 'Solarize',
+    description: 'Invert tones above threshold',
+    defaultParams: { threshold: 128 },
+    fields: [{ key: 'threshold', label: 'Threshold', type: 'slider', min: 0, max: 255, step: 4 }],
+  },
+  {
+    type: 'tint',
+    category: 'color',
+    label: 'Tint',
+    description: 'Apply color tint overlay',
+    defaultParams: { color: '#C5F467' },
+    fields: [{ key: 'color', label: 'Tint Color', type: 'color' }],
+  },
+  {
+    type: 'temperature',
+    category: 'color',
+    label: 'Temperature',
+    description: 'Shift warm (+R) or cool (+B)',
+    defaultParams: { value: 25 },
+    fields: [{ key: 'value', label: 'Warmth', type: 'slider', min: -100, max: 100, step: 5 }],
+  },
+  {
+    type: 'autoLevels',
+    category: 'color',
+    label: 'Auto Levels',
+    description: 'Normalize contrast across full range',
+    defaultParams: {},
+    fields: [],
+  },
+
+  // ── FILTERS & EFFECTS ──────────────────────────────────────
+  {
+    type: 'gaussianBlur',
+    category: 'filters',
+    label: 'Gaussian Blur',
+    description: 'Smooth blur with configurable sigma',
+    defaultParams: { sigma: 3.0 },
+    fields: [{ key: 'sigma', label: 'Sigma', type: 'slider', min: 0.5, max: 30, step: 0.5 }],
+  },
+  {
+    type: 'boxBlur',
+    category: 'filters',
+    label: 'Box Blur',
+    description: 'Uniform kernel averaging blur',
+    defaultParams: { radius: 3 },
+    fields: [{ key: 'radius', label: 'Kernel Size', type: 'select', options: ['3', '5'] }],
+  },
+  {
+    type: 'sharpen',
+    category: 'filters',
+    label: 'Sharpen',
+    description: 'Enhance edge crispness',
+    defaultParams: { sigma: 1.5 },
+    fields: [{ key: 'sigma', label: 'Sigma', type: 'slider', min: 0.5, max: 8, step: 0.25 }],
+  },
+  {
+    type: 'edgeDetect',
+    category: 'filters',
+    label: 'Edge Detect',
+    description: 'Laplacian 3x3 edge extraction',
+    defaultParams: {},
+    fields: [],
+  },
+  {
+    type: 'emboss',
+    category: 'filters',
+    label: 'Emboss',
+    description: 'Directional 3D relief convolution',
+    defaultParams: {},
+    fields: [],
+  },
+  {
+    type: 'pixelate',
+    category: 'filters',
+    label: 'Pixelate',
+    description: 'Mosaic downsample/upsample',
+    defaultParams: { blockSize: 12 },
+    fields: [{ key: 'blockSize', label: 'Block Size', type: 'slider', min: 2, max: 64, step: 2 }],
+  },
+  {
+    type: 'noise',
+    category: 'filters',
+    label: 'Add Noise',
+    description: 'Film grain / random pixel noise',
+    defaultParams: { intensity: 25 },
+    fields: [{ key: 'intensity', label: 'Intensity', type: 'slider', min: 5, max: 100, step: 5 }],
+  },
+  {
+    type: 'vignette',
+    category: 'filters',
+    label: 'Vignette',
+    description: 'Radial edge darkening',
+    defaultParams: { strength: 0.65 },
+    fields: [{ key: 'strength', label: 'Strength', type: 'slider', min: 0.1, max: 1.0, step: 0.05 }],
+  },
+  {
+    type: 'duotone',
+    category: 'filters',
+    label: 'Duotone',
+    description: 'Map luminance between two colors',
+    defaultParams: { darkColor: '#111315', lightColor: '#C5F467' },
+    fields: [
+      { key: 'darkColor', label: 'Shadow Color', type: 'color' },
+      { key: 'lightColor', label: 'Highlight Color', type: 'color' },
+    ],
+  },
+
+  // ── WATERMARKS & COMPOSITION ───────────────────────────────
+  {
+    type: 'textWatermark',
+    category: 'watermark',
+    label: 'Text Watermark',
+    description: 'Composite text label over image',
+    defaultParams: {
+      text: 'IMAGEFORGE',
+      position: 'southeast',
+      opacity: 0.65,
+      fontSize: 32,
+      color: '#FFFFFF',
+    },
+    fields: [
+      { key: 'text', label: 'Text', type: 'text' },
+      {
+        key: 'position',
+        label: 'Position',
+        type: 'select',
+        options: [
+          'northwest',
+          'north',
+          'northeast',
+          'west',
+          'center',
+          'east',
+          'southwest',
+          'south',
+          'southeast',
+        ],
+      },
+      { key: 'opacity', label: 'Opacity', type: 'slider', min: 0.1, max: 1.0, step: 0.05 },
+      { key: 'fontSize', label: 'Font Size', type: 'slider', min: 12, max: 120, step: 2 },
+      { key: 'color', label: 'Color', type: 'color' },
+    ],
+  },
+  {
+    type: 'imageWatermark',
+    category: 'watermark',
+    label: 'Image Watermark',
+    description: 'Composite uploaded image as watermark',
+    defaultParams: { position: 'southeast', opacity: 0.6, scale: 0.2 },
+    fields: [
+      {
+        key: 'position',
+        label: 'Position',
+        type: 'select',
+        options: [
+          'northwest',
+          'north',
+          'northeast',
+          'west',
+          'center',
+          'east',
+          'southwest',
+          'south',
+          'southeast',
+        ],
+      },
+      { key: 'opacity', label: 'Opacity', type: 'slider', min: 0.1, max: 1.0, step: 0.05 },
+      { key: 'scale', label: 'Scale', type: 'slider', min: 0.05, max: 0.6, step: 0.05 },
+    ],
+  },
+  {
+    type: 'frameOverlay',
+    category: 'watermark',
+    label: 'Frame Overlay',
+    description: 'Draw crisp border frame around image',
+    defaultParams: { width: 16, color: '#C5F467' },
+    fields: [
+      { key: 'width', label: 'Border (px)', type: 'slider', min: 2, max: 120, step: 2 },
+      { key: 'color', label: 'Frame Color', type: 'color' },
+    ],
+  },
+];
+
+export function getTransformMeta(type) {
+  return TRANSFORM_CATALOG.find((t) => t.type === type);
+}
+
+export function summarizeStep(step) {
+  const meta = getTransformMeta(step.type);
+  const label = meta ? meta.label : step.type;
+  const p = step.params || {};
+  const entries = Object.entries(p)
+    .slice(0, 2)
+    .map(([k, v]) => `${k}:${v}`);
+  return entries.length > 0 ? `${label} (${entries.join(', ')})` : label;
+}
